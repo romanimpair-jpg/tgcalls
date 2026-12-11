@@ -1019,6 +1019,11 @@ void NativeNetworkingImpl::OnRtcpPacketReceived_n(rtc::CopyOnWriteBuffer *packet
 void NativeNetworkingImpl::UpdateAggregateStates_n() {
     assert(_threads->getNetworkThread()->IsCurrent());
 
+    // Gone after stop(), while the transports may still have a state change on its way here.
+    if (!_transportChannel) {
+        return;
+    }
+
     auto state = _transportChannel->GetIceTransportState();
     bool isConnected = false;
     switch (state) {
